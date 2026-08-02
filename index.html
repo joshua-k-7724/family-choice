@@ -1,1 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Choice | E-Commerce</title>
+    <!-- Tailwind CSS CDN for styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen flex flex-col">
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="bg-blue-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-wide cursor-pointer" onclick="switchView('client')">Family Choice</h1>
+            <div class="flex space-x-4 items-center">
+                <button onclick="switchView('client')" id="btn-client" class="bg-blue-700 px-4 py-2 rounded font-medium shadow">Client Portal</button>
+                <button onclick="switchView('admin')" id="btn-admin" class="hover:bg-blue-700 px-4 py-2 rounded font-medium transition">Admin Dashboard</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- ================= CLIENT VIEW ================= -->
+        <section id="view-client" class="block">
+            <!-- Hero Banner -->
+            <div class="bg-blue-100 border border-blue-200 text-blue-800 rounded-lg p-6 mb-8 text-center shadow-sm">
+                <h2 class="text-3xl font-bold mb-2">Welcome to Family Choice</h2>
+                <p class="text-lg text-blue-700">Top quality goods, curated for your family's daily needs.</p>
+            </div>
+
+            <!-- Product Display Grid -->
+            <h3 class="text-xl font-bold text-gray-800 mb-6">Featured Products</h3>
+            <div id="product-grid" class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <!-- Products will be injected here dynamically by JavaScript -->
+            </div>
+        </section>
+
+        <!-- ================= ADMIN VIEW ================= -->
+        <section id="view-admin" class="hidden">
+            <div class="max-w-lg mx-auto bg-white border border-gray-200 rounded-xl shadow-md p-6">
+                <div class="border-b border-gray-100 pb-4 mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Admin Product Panel</h2>
+                    <p class="text-sm text-gray-500">Add new items directly to the storefront inventory.</p>
+                </div>
+
+                <!-- Add Product Form -->
+                <form id="add-product-form" onsubmit="handlePostItem(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Product Name</label>
+                        <input type="text" id="prod-name" required placeholder="e.g., Smart Family TV" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Price (UGX)</label>
+                        <input type="number" id="prod-price" required placeholder="e.g., 1200000" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Image URL</label>
+                        <input type="url" id="prod-image" required placeholder="Paste an image link address" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-md shadow transition">
+                        Upload to Storefront
+                    </button>
+                </form>
+
+                <!-- Current Inventory List for Admin to Delete Items -->
+                <div class="mt-8 border-t border-gray-100 pt-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Current Stock Control</h3>
+                    <div id="admin-inventory-list" class="space-y-3">
+                        <!-- Dynamic inventory list for clearing items -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-800 text-gray-400 text-center py-4 text-sm mt-12 border-t border-gray-700">
+        &copy; 2026 Family Choice Marketplace. Powered by Vercel.
+    </footer>
+
+    <!-- LOGIC & ARCHITECTURE ENGINE -->
+    <script>
+        // Default initial items if database is totally empty
+        const defaultStock = [
+            { id: 1, name: "Premium Blue Sneaker", price: 150000, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400" },
+            { id: 2, name: "Family Pack Blender", price: 280000, image: "https://images.unsplash.com/photo-1578643463396-0997cb5328c1?w=400" }
+        ];
+
+        // Initialize Virtual Database from LocalStorage
+        let database = JSON.parse(localStorage.getItem('family_choice_db'));
+        if (!database) {
+            database = defaultStock;
+            localStorage.setItem('family_choice_db', JSON.stringify(database));
+        }
+
+        // View Switcher Router
+        function switchView(targetView) {
+            const clientSec = document.getElementById('view-client');
+            const adminSec = document.getElementById('view-admin');
+            const btnClient = document.getElementById('btn-client');
+            const btnAdmin = document.getElementById('btn-admin');
+
+            if (targetView === 'admin') {
+                clientSec.classList.replace('block', 'hidden');
+                adminSec.classList.replace('hidden', 'block');
+                btnAdmin.className = "bg-blue-700 px-4 py-2 rounded font-medium shadow";
+                btnClient.className = "hover:bg-blue-700 px-4 py-2 rounded font-medium transition";
+            } else {
+                adminSec.classList.replace('block', 'hidden');
+                clientSec.classList.replace('hidden', 'block');
+                btnClient.className = "bg-blue-700 px-4 py-2 rounded font-medium shadow";
+                btnAdmin.className = "hover:bg-blue-700 px-4 py-2 rounded font-medium transition";
+            }
+            renderStore();
+        }
+
+        // Render both views dynamic states
+        function renderStore() {
+            const grid = document.getElementById('product-grid');
+            const inventoryList = document.getElementById('admin-inventory-list');
+            
+            // Clear current states
+            grid.innerHTML = "";
+            inventoryList.innerHTML = "";
+
+            // Loop through data and build views
+            database.forEach(item => {
+                // Client Grid Card HTML
+                grid.innerHTML += `
+                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                        <img src="${item.image}" alt="${item.name}" class="h-40 w-full object-cover bg-gray-100">
+                        <div class="p-4 flex flex-col flex-grow justify-between">
+                            <h4 class="font-semibold text-gray-800 text-sm line-clamp-2 mb-2">${item.name}</h4>
+                            <div>
+                                <p class="text-blue-600 font-bold text-base mb-3">UGX ${Number(item.price).toLocaleString()}</p>
+                                <button class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs py-2 rounded font-medium transition shadow-sm">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Admin Control Row HTML
+                inventoryList.innerHTML += `
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
+                        <div class="flex items-center space-x-3">
+                            <img src="${item.image}" class="w-10 h-10 object-cover rounded-md bg-gray-300">
+                            <div>
+                                <h5 class="text-sm font-medium text-gray-800 line-clamp-1">${item.name}</h5>
+                                <p class="text-xs text-blue-600 font-bold">UGX ${Number(item.price).toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <button onclick="handleDeleteItem(${item.id})" class="text-red-500 hover:text-red-700 font-medium text-xs px-2 py-1 rounded border border-red-200 hover:bg-red-50 bg-white shadow-sm transition">Remove</button>
+                    </div>
+                `;
+            });
+        }
+
+        // Action: Post New Product From Admin Panel
+        function handlePostItem(e) {
+            e.preventDefault();
+            
+            const nameInput = document.getElementById('prod-name');
+            const priceInput = document.getElementById('prod-price');
+            const imageInput = document.getElementById('prod-image');
+
+            const newProduct = {
+                id: Date.now(), // Generate dynamic tracking ID
+                name: nameInput.value,
+                price: parseInt(priceInput.value),
+                image: imageInput.value
+            };
+
+            // Push to db array and update storage
+            database.unshift(newProduct);
+            localStorage.setItem('family_choice_db', JSON.stringify(database));
+
+            // Reset inputs and return to main interface
+            nameInput.value = "";
+            priceInput.value = "";
+            imageInput.value = "";
+            
+            switchView('client');
+        }
+
+        // Action: Delete Item From Admin Panel
+        function handleDeleteItem(id) {
+            database = database.filter(item => item.id !== id);
+            localStorage.setItem('family_choice_db', JSON.stringify(database));
+            renderStore();
+        }
+
+        // Initial launch rendering
+        renderStore();
+    </script>
+</body>
+</html>
 
